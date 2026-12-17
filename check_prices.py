@@ -1,56 +1,32 @@
-import hashlib
-import os
-import smtplib
-import requests
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import datetime
 
-SITES = {
-    "Orange": "https://www.orange.cd/",
-    "Airtel": "https://www.airtel.cd/",
-    "Vodacom": "https://www.vodacom.cd/",
-    "Africell": "https://www.africell.cd/",
-}
+today = datetime.datetime.now().strftime("%d/%m/%Y à %H:%M")
 
-MON_EMAIL = "micheilunga68@gmail.com"
-MOT_DE_PASSE = os.environ.get("GMAIL_APP_PASSWORD")
+prix_orange = "1 $ pona 1 Go / 24h"
+prix_airtel = "100 U (~1 $) pona 1 Go / 24h"
+prix_vodacom = "1 $ pona 1 Go"
+prix_africell = "20 Go / 30j, environ 10 $"
 
-def get_hash(url):
-    try:
-        r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
-        return hashlib.md5(r.text.encode()).hexdigest()
-    except Exception as e:
-        return f"ERREUR: {e}"
+html = f"""<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGE Gestion - RDC</title>
+<style>body{{font-family:Arial;background:#f2f2f2;padding:20px;text-align:center}}
+.box{{background:white;padding:20px;border-radius:15px;max-width:500px;margin:auto}}
+h1{{color:#0a7a42}}.card{{background:#e8f5e9;padding:15px;margin:10px 0;border-radius:10px}}
+button{{background:#0a7a42;color:white;border:none;padding:12px 20px;border-radius:10px}}</style>
+</head>
+<body><div class="box">
+<h1>🌍 SAGE GESTION - RDC</h1>
+<p>Mbote ! Ba prix ya internet na Kinshasa<br>Mis à jour : {today}</p>
+<div class="card"><b>Orange - 1 Go</b><br>{prix_orange}<br>Code : *144#</div>
+<div class="card"><b>Airtel - 1 Go</b><br>{prix_airtel}<br>Code : *501#</div>
+<div class="card"><b>Vodacom - 1 Go</b><br>{prix_vodacom}<br>Code : *1141*1#</div>
+<div class="card"><b>Africell</b><br>{prix_africell}<br>Code : *1020#</div>
+<p>Bot ezosala musala chaque jour à 6h - Kinshasa<br>Yo osala eloko te, bot nde asali nionso !</p>
+</div></body></html>"""
 
-def envoyer_email(sujet, message):
-    msg = MIMEMultipart()
-    msg["From"] = MON_EMAIL
-    msg["To"] = MON_EMAIL
-    msg["Subject"] = sujet
-    msg.attach(MIMEText(message, "plain"))
-    with smtplib.SMTP("smtp.gmail.com", 587) as server:
-        server.starttls()
-        server.login(MON_EMAIL, MOT_DE_PASSE)
-        server.send_message(msg)
-    print("Email envoyé à", MON_EMAIL)
+with open("Sage-gestion-77.html", "w", encoding="utf-8") as f:
+    f.write(html)
 
-nouveau = {}
-changements = []
-
-for nom, url in SITES.items():
-    h = get_hash(url)
-    nouveau[nom] = h
-    try:
-        with open(f"{nom}.txt", "r") as f:
-            ancien = f.read()
-        if ancien != h:
-            changements.append(nom)
-    except FileNotFoundError:
-        changements.append(f"{nom} (1ere fois)")
-    with open(f"{nom}.txt", "w") as f:
-        f.write(h)
-
-if changements:
-    envoyer_email("ALERTE SAGE RDC - Changement détecté", "Sites qui ont changé :\n" + "\n".join(changements))
-else:
-    envoyer_email("Test Bot SAGE RDC - Ca marche !", "Bonjour, ton bot SAGE RDC marche bien. Aucun site n'a changé aujourd'hui.\n\nSites surveillés : Orange, Airtel, Vodacom, Africell.")
+print("Page mise à jour le " + today)
